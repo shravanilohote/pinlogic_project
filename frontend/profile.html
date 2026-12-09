@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Profile — PINLOGIC</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true"></div>
+
+  <div class="app-layout">
+    <div id="sidebarMount"></div>
+
+    <div class="main-shell">
+      <div id="topbarMount"></div>
+
+      <section id="profileHero" class="profile-hero glass-panel">
+        <div class="profile-identity">
+          <div id="profileAvatarLarge" class="profile-avatar-lg">P</div>
+          <div>
+            <h1 id="profileUsername" class="profile-name">Loading...</h1>
+            <p id="profileBio" class="profile-bio"></p>
+            <div class="profile-stats">
+              <span><strong id="statCreated">0</strong> Created</span>
+              <span><strong id="statSaved">0</strong> Saved</span>
+              <span><strong id="statBoards">0</strong> Boards</span>
+            </div>
+          </div>
+        </div>
+        <div id="profileOwnerActions" style="display:none;gap:10px;flex-wrap:wrap;">
+          <button type="button" id="editProfileBtn" class="btn-pill btn-pill--glass">Edit Profile</button>
+          <a href="/create.html" class="btn-pill btn-pill--red">+ Create Pin</a>
+          <a href="/boards.html" class="btn-pill btn-pill--glass">Manage Boards</a>
+        </div>
+      </section>
+
+      <div class="feed-controls">
+        <div class="tab-pills" role="tablist" aria-label="Profile Sections">
+          <button type="button" class="tab-pill active" data-tab="created">Created Pins</button>
+          <button type="button" class="tab-pill" data-tab="saved">Saved Pins</button>
+          <button type="button" class="tab-pill" data-tab="boards">Personal Boards</button>
+        </div>
+      </div>
+
+      <main>
+        <div id="profileContentHost" class="masonry-grid" aria-live="polite"></div>
+      </main>
+
+      <div id="footerMount"></div>
+    </div>
+  </div>
+
+  <!-- Edit Profile Modal -->
+  <div id="editProfileModal" class="modal-backdrop">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="editProfileTitle">
+      <div class="modal-header">
+        <h2 id="editProfileTitle" class="section-title">Edit Profile</h2>
+        <button type="button" id="closeEditProfileBtn" class="modal-close">&times;</button>
+      </div>
+      <form id="editProfileForm" class="auth-form">
+        <div id="editProfileAlert" class="alert-banner" role="alert"></div>
+
+        <div style="display:flex;align-items:center;gap:14px;">
+          <div id="editAvatarPreview" class="profile-avatar-lg" style="width:64px;height:64px;font-size:1.5rem;">P</div>
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <label class="btn-pill btn-pill--glass btn-pill--sm" style="cursor:pointer;">
+              Upload Photo
+              <input id="avatarFileInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden />
+            </label>
+            <button type="button" id="removeAvatarBtn" class="btn-pill btn-pill--danger btn-pill--sm">Remove Photo</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="editUsernameInput">Username</label>
+          <input id="editUsernameInput" class="form-input" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="editBioInput">Bio</label>
+          <textarea id="editBioInput" class="form-textarea" maxlength="300" placeholder="Tell others about your creative taste..."></textarea>
+        </div>
+
+        <button id="saveProfileBtn" type="submit" class="btn-primary">Save Profile</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/feed.js"></script>
+  <script src="/js/profile.js"></script>
+</body>
+</html>

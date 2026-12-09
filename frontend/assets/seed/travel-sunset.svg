@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="900" viewBox="0 0 600 900">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFEDD5"/>
+      <stop offset="100%" stop-color="#E9D5FF"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="25%" cy="20%" r="75%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="600" height="900" fill="url(#bgGrad)"/>
+  <rect width="600" height="900" fill="url(#glow)"/>
+  
+        <circle cx="300" cy="324" r="112" fill="#F97316"/>
+        <path d="M0 504.00000000000006 Q160 396, 320 495.00000000000006 T600 450 L600 900 L0 900 Z" fill="#7C3AED" opacity="0.88"/>
+        <path d="M0 603 Q220 522, 420 594 T600 558 L600 900 L0 900 Z" fill="#1F2028" opacity="0.85"/>
+      
+  <rect x="44" y="722" width="512" height="134" rx="22" fill="#FFFFFF" fill-opacity="0.76"/>
+  <rect x="64" y="746" width="144" height="28" rx="14" fill="#1F2028" fill-opacity="0.1"/>
+  <text x="136" y="765" text-anchor="middle" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#1F2028">TRAVEL</text>
+  <text x="64" y="804" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="26" font-weight="800" fill="#1F2028">Dolomites Golden Ridge</text>
+  <text x="64" y="834" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#1F2028" fill-opacity="0.7">Alpine dusk above the treeline</text>
+</svg>

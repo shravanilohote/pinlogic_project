@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Board — PINLOGIC</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true"></div>
+
+  <div class="app-layout">
+    <div id="sidebarMount"></div>
+
+    <div class="main-shell">
+      <div id="topbarMount"></div>
+
+      <section id="boardHero" class="hero-panel glass-panel">
+        <div>
+          <a href="/boards.html" class="btn-pill btn-pill--glass btn-pill--sm" style="margin-bottom:10px;">&larr; Back to Boards</a>
+          <h1 id="boardTitle" class="section-title" style="font-size:1.45rem;">Loading Board...</h1>
+          <p id="boardDescription" class="section-subtitle"></p>
+          <p id="boardMeta" class="section-subtitle" style="margin-top:6px;font-size:0.82rem;"></p>
+        </div>
+        <div id="boardOwnerActions" style="display:none;gap:8px;flex-wrap:wrap;">
+          <button type="button" id="editBoardBtn" class="btn-pill btn-pill--glass">Edit Board</button>
+          <button type="button" id="deleteBoardBtn" class="btn-pill btn-pill--danger">Delete Board</button>
+        </div>
+      </section>
+
+      <main>
+        <div id="boardPinsGrid" class="masonry-grid" aria-live="polite"></div>
+      </main>
+
+      <div id="footerMount"></div>
+    </div>
+  </div>
+
+  <!-- Edit Board Modal -->
+  <div id="editBoardModal" class="modal-backdrop">
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h2 class="section-title">Edit Board</h2>
+        <button type="button" id="closeEditBoardBtn" class="modal-close">&times;</button>
+      </div>
+      <form id="editBoardForm" class="auth-form">
+        <div class="form-group">
+          <label class="form-label" for="editBoardName">Board Name</label>
+          <input id="editBoardName" class="form-input" maxlength="60" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="editBoardDesc">Description</label>
+          <textarea id="editBoardDesc" class="form-textarea" maxlength="300"></textarea>
+        </div>
+        <button type="submit" class="btn-primary">Save Changes</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete Board Confirmation Modal -->
+  <div id="deleteBoardModal" class="modal-backdrop">
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h2 class="section-title">Delete Board</h2>
+        <button type="button" id="closeDeleteBoardBtn" class="modal-close">&times;</button>
+      </div>
+      <p class="section-subtitle" style="margin-bottom:20px;">Are you sure you want to delete this board? This cannot be undone.</p>
+      <div style="display:flex;justify-content:flex-end;gap:10px;">
+        <button type="button" id="cancelDeleteBoardBtn" class="btn-pill btn-pill--glass">Cancel</button>
+        <button type="button" id="confirmDeleteBoardBtn" class="btn-pill btn-pill--red">Delete Board</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/feed.js"></script>
+  <script src="/js/board-detail.js"></script>
+</body>
+</html>

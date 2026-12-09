@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create Pin — PINLOGIC</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true"></div>
+
+  <div class="app-layout">
+    <div id="sidebarMount"></div>
+
+    <div class="main-shell">
+      <div id="topbarMount"></div>
+
+      <main>
+        <section class="create-layout glass-panel">
+          <div>
+            <div id="dropzone" class="upload-dropzone" tabindex="0" role="button" aria-label="Choose an image to upload">
+              <input id="pinImageInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden />
+              <div id="dropzonePlaceholder">
+                <p style="font-size:1.05rem;font-weight:700;margin-bottom:6px;">Click to choose an image</p>
+                <p class="section-subtitle">or drag and drop here</p>
+                <p class="section-subtitle" style="font-size:0.8rem;margin-top:8px;">PNG, JPG, WEBP, GIF (max 8 MB)</p>
+              </div>
+              <img id="imagePreview" class="preview-img" alt="Selected pin preview" hidden />
+              <span id="changeImageBadge" class="btn-pill btn-pill--glass btn-pill--sm upload-preview-badge" hidden>Change Image</span>
+            </div>
+            <span id="imageError" class="field-error"></span>
+          </div>
+
+          <form id="createPinForm" class="auth-form" novalidate>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+              <h1 id="createHeading" class="section-title" style="font-size:1.35rem;">Publish Pin</h1>
+              <a href="/profile.html" class="btn-pill btn-pill--glass btn-pill--sm">My Pins</a>
+            </div>
+
+            <div id="createAlert" class="alert-banner" role="alert"></div>
+
+            <div class="form-group">
+              <label class="form-label" for="pinTitle">Title</label>
+              <input id="pinTitle" type="text" class="form-input" placeholder="Add a catchy title" maxlength="120" required />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="pinDescription">Description</label>
+              <textarea id="pinDescription" class="form-textarea" placeholder="Tell everyone what your Pin is about"></textarea>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="pinCategory">Category</label>
+              <select id="pinCategory" class="form-select" required></select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="pinTags">Tags (comma separated)</label>
+              <input id="pinTags" type="text" class="form-input" placeholder="e.g. design, minimalism, workspace" />
+            </div>
+
+            <button id="publishPinBtn" type="submit" class="btn-primary">Publish Pin</button>
+          </form>
+        </section>
+      </main>
+
+      <div id="footerMount"></div>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/create.js"></script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Explore Categories — PINLOGIC</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true"></div>
+
+  <div class="app-layout">
+    <div id="sidebarMount"></div>
+
+    <div class="main-shell">
+      <div id="topbarMount"></div>
+
+      <section class="hero-panel glass-panel">
+        <div>
+          <h1 class="section-title" style="font-size:1.25rem;">Explore PINLOGIC</h1>
+          <p id="exploreSummary" class="section-subtitle">Browse curated ideas across 9 creative categories or search by keyword and tag.</p>
+        </div>
+        <span class="badge-pill">9 Categories</span>
+      </section>
+
+      <section id="exploreCategoriesGrid" class="explore-categories-grid" aria-label="Explore Categories"></section>
+
+      <main>
+        <div id="exploreFeedGrid" class="masonry-grid" aria-live="polite">
+          <div class="empty-state glass-panel"><p class="section-subtitle">Loading category pins...</p></div>
+        </div>
+      </main>
+
+      <div id="footerMount"></div>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/feed.js"></script>
+  <script src="/js/explore.js"></script>
+</body>
+</html>

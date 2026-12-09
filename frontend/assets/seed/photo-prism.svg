@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="580" viewBox="0 0 600 580">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#EFF6FF"/>
+      <stop offset="100%" stop-color="#FDF2F8"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="25%" cy="20%" r="75%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="600" height="580" fill="url(#bgGrad)"/>
+  <rect width="600" height="580" fill="url(#glow)"/>
+  
+        <polygon points="300,115 495,359.6 105,359.6" fill="#FFFFFF" opacity="0.45"/>
+        <polygon points="105,359.6 285,208.79999999999998 495,359.6" fill="#EC4899" opacity="0.82"/>
+        <line x1="60" y1="208.79999999999998" x2="265" y2="232" stroke="#FFFFFF" stroke-width="6" opacity="0.85"/>
+        <line x1="335" y1="232" x2="540" y2="179.8" stroke="#3B82F6" stroke-width="10"/>
+        <line x1="340" y1="243.6" x2="540" y2="266.8" stroke="#EC4899" stroke-width="10"/>
+      
+  <rect x="44" y="402" width="512" height="134" rx="22" fill="#FFFFFF" fill-opacity="0.76"/>
+  <rect x="64" y="426" width="144" height="28" rx="14" fill="#1F2028" fill-opacity="0.1"/>
+  <text x="136" y="445" text-anchor="middle" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#1F2028">PHOTOGRAPHY</text>
+  <text x="64" y="484" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="26" font-weight="800" fill="#1F2028">Glass Prism Refraction</text>
+  <text x="64" y="514" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#1F2028" fill-opacity="0.7">Studio light &amp; spectrum study</text>
+</svg>

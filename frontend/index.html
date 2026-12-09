@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PINLOGIC — Discover. Create. Inspire.</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true"></div>
+
+  <div class="app-layout">
+    <div id="sidebarMount"></div>
+
+    <div class="main-shell">
+      <div id="topbarMount"></div>
+
+      <section class="hero-panel glass-panel">
+        <div>
+          <h1 class="section-title" style="font-size:1.25rem;">Discover. Create. Inspire.</h1>
+          <p id="homeFeedSummary" class="section-subtitle">Curated visual ideas across design, food, travel, art, and technology.</p>
+        </div>
+        <div class="feed-controls">
+          <div class="tab-pills" role="tablist" aria-label="Feed View">
+            <button type="button" class="tab-pill active" id="sortLatestBtn">Home Feed</button>
+            <button type="button" class="tab-pill" id="sortPopularBtn">Trending</button>
+            <a href="/explore.html" class="tab-pill">Explore Categories</a>
+          </div>
+          <a href="/create.html" class="btn-pill btn-pill--red">+ Create Pin</a>
+        </div>
+      </section>
+
+      <nav id="homeCategoryStrip" class="category-strip" aria-label="Category filters"></nav>
+
+      <main>
+        <div id="homeFeedGrid" class="masonry-grid" aria-live="polite">
+          <div class="empty-state glass-panel"><p class="section-subtitle">Loading pins...</p></div>
+        </div>
+      </main>
+
+      <div id="footerMount"></div>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/feed.js"></script>
+  <script src="/js/home.js"></script>
+</body>
+</html>

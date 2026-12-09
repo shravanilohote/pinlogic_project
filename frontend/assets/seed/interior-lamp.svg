@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="840" viewBox="0 0 600 840">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F5F5F4"/>
+      <stop offset="100%" stop-color="#FFE4E6"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="25%" cy="20%" r="75%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="600" height="840" fill="url(#bgGrad)"/>
+  <rect width="600" height="840" fill="url(#glow)"/>
+  
+        <rect x="115" y="105" width="370" height="470.40000000000003" rx="28" fill="#FFFFFF" opacity="0.45"/>
+        <path d="M210 285.6 L390 285.6 L430 403.2 L170 403.2 Z" fill="#E11D48"/>
+        <rect x="292" y="403.2" width="16" height="134.4" fill="#1F2028" opacity="0.8"/>
+        <ellipse cx="300" cy="537.6" rx="74" ry="16" fill="#F59E0B"/>
+        <circle cx="410" cy="210" r="48" fill="#F59E0B" opacity="0.45"/>
+      
+  <rect x="44" y="662" width="512" height="134" rx="22" fill="#FFFFFF" fill-opacity="0.76"/>
+  <rect x="64" y="686" width="144" height="28" rx="14" fill="#1F2028" fill-opacity="0.1"/>
+  <text x="136" y="705" text-anchor="middle" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#1F2028">INTERIOR DESIGN</text>
+  <text x="64" y="744" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="26" font-weight="800" fill="#1F2028">Sculptural Studio Corner</text>
+  <text x="64" y="774" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#1F2028" fill-opacity="0.7">Warm diffused ambient lighting</text>
+</svg>

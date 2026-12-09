@@ -1,0 +1,30 @@
+{
+  "name": "pinlogic",
+  "version": "1.0.0",
+  "description": "PINLOGIC — Discover. Create. Inspire. A modern Pinterest-inspired visual discovery and board curation platform.",
+  "main": "backend/server.js",
+  "scripts": {
+    "start": "node backend/server.js",
+    "dev": "node --watch backend/server.js",
+    "test": "node tests/api.test.js"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "keywords": [
+    "pinlogic",
+    "pinterest-clone",
+    "masonry",
+    "express",
+    "sqlite"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "multer": "^2.5.0"
+  }
+}

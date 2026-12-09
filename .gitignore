@@ -1,0 +1,11 @@
+node_modules/
+.env
+*.db
+*.db-shm
+*.db-wal
+uploads/pins/*
+!uploads/pins/.gitkeep
+uploads/avatars/*
+!uploads/avatars/.gitkeep
+.DS_Store
+Thumbs.db

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="740" viewBox="0 0 600 740">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E0F2FE"/>
+      <stop offset="100%" stop-color="#FEF3C7"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="25%" cy="20%" r="75%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="600" height="740" fill="url(#bgGrad)"/>
+  <rect width="600" height="740" fill="url(#glow)"/>
+  
+        <rect x="88" y="96" width="424" height="429.2" rx="212" fill="#0284C7" opacity="0.28"/>
+        <path d="M120 488.40000000000003 L120 251.60000000000002 A180 180 0 0 1 480 251.60000000000002 L480 488.40000000000003 Z" fill="#0EA5E9" opacity="0.82"/>
+        <circle cx="385" cy="207.20000000000002" r="42" fill="#FFE082"/>
+        <path d="M120 407.00000000000006 Q240 362.59999999999997, 360 407.00000000000006 T480 392.20000000000005 L480 488.40000000000003 L120 488.40000000000003 Z" fill="#FFFFFF" opacity="0.4"/>
+      
+  <rect x="44" y="562" width="512" height="134" rx="22" fill="#FFFFFF" fill-opacity="0.76"/>
+  <rect x="64" y="586" width="144" height="28" rx="14" fill="#1F2028" fill-opacity="0.1"/>
+  <text x="136" y="605" text-anchor="middle" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#1F2028">TRAVEL</text>
+  <text x="64" y="644" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="26" font-weight="800" fill="#1F2028">Mediterranean Archway</text>
+  <text x="64" y="674" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#1F2028" fill-opacity="0.7">Sunlit coastal terrace views</text>
+</svg>

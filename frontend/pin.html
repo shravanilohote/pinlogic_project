@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pin Detail — PINLOGIC</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true"></div>
+
+  <div class="app-layout">
+    <div id="sidebarMount"></div>
+
+    <div class="main-shell">
+      <div id="topbarMount"></div>
+
+      <main style="display:flex;flex-direction:column;gap:22px;">
+        <div id="pinDetailContainer" class="pin-detail-card glass-panel">
+          <p class="section-subtitle">Loading pin...</p>
+        </div>
+
+        <section>
+          <h2 class="section-title" style="margin-bottom:14px;">More like this</h2>
+          <div id="relatedPinsGrid" class="masonry-grid"></div>
+        </section>
+      </main>
+
+      <div id="footerMount"></div>
+    </div>
+  </div>
+
+  <!-- Delete Pin Modal -->
+  <div id="deletePinModal" class="modal-backdrop">
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h2 class="section-title">Delete Pin</h2>
+        <button type="button" id="closeDeletePinBtn" class="modal-close">&times;</button>
+      </div>
+      <p class="section-subtitle" style="margin-bottom:20px;">Are you sure you want to permanently delete this pin?</p>
+      <div style="display:flex;justify-content:flex-end;gap:10px;">
+        <button type="button" id="cancelDeletePinBtn" class="btn-pill btn-pill--glass">Cancel</button>
+        <button type="button" id="confirmDeletePinBtn" class="btn-pill btn-pill--red">Delete Pin</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/feed.js"></script>
+  <script src="/js/pin-detail.js"></script>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Boards — PINLOGIC</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true"></div>
+
+  <div class="app-layout">
+    <div id="sidebarMount"></div>
+
+    <div class="main-shell">
+      <div id="topbarMount"></div>
+
+      <section class="hero-panel glass-panel">
+        <div>
+          <h1 class="section-title" style="font-size:1.25rem;">Your Personal Boards</h1>
+          <p class="section-subtitle">Organize saved pins into custom moodboards and collections.</p>
+        </div>
+        <button type="button" id="openCreateBoardBtn" class="btn-pill btn-pill--red">+ Create Board</button>
+      </section>
+
+      <main>
+        <div id="boardsGrid" class="boards-grid">
+          <div class="empty-state glass-panel"><p class="section-subtitle">Loading your boards...</p></div>
+        </div>
+      </main>
+
+      <div id="footerMount"></div>
+    </div>
+  </div>
+
+  <!-- Board Create/Edit Modal -->
+  <div id="boardModalBackdrop" class="modal-backdrop">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="boardModalTitle">
+      <div class="modal-header">
+        <h2 id="boardModalTitle" class="section-title">Create Board</h2>
+        <button type="button" id="closeBoardModalBtn" class="modal-close">&times;</button>
+      </div>
+      <form id="boardForm" class="auth-form">
+        <div id="boardModalAlert" class="alert-banner" role="alert"></div>
+        <div class="form-group">
+          <label class="form-label" for="boardNameInput">Board Name</label>
+          <input id="boardNameInput" class="form-input" placeholder="e.g. Minimalist Interiors" maxlength="60" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="boardDescInput">Description</label>
+          <textarea id="boardDescInput" class="form-textarea" placeholder="What is this board about?" maxlength="300"></textarea>
+        </div>
+        <button id="boardSubmitBtn" type="submit" class="btn-primary">Create Board</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete Board Confirmation Modal -->
+  <div id="deleteBoardBackdrop" class="modal-backdrop">
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h2 class="section-title">Delete Board</h2>
+        <button type="button" id="closeDeleteBoardBtn" class="modal-close">&times;</button>
+      </div>
+      <p id="deleteBoardText" class="section-subtitle" style="margin-bottom:20px;">Are you sure you want to delete this board?</p>
+      <div style="display:flex;justify-content:flex-end;gap:10px;">
+        <button type="button" id="cancelDeleteBoardBtn" class="btn-pill btn-pill--glass">Cancel</button>
+        <button type="button" id="confirmDeleteBoardBtn" class="btn-pill btn-pill--red">Delete Board</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/boards.js"></script>
+</body>
+</html>
