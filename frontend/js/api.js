@@ -121,6 +121,7 @@ const Pinlogic = {
     home: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>`,
     explore: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="16 8 14 14 8 16 10 10 16 8"/></svg>`,
     plus: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
+    bell: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>`,
     boards: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>`,
     profile: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`,
     search: `<svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`,
@@ -132,6 +133,8 @@ const Pinlogic = {
     const sidebarHost = document.getElementById('sidebarMount');
     const topbarHost = document.getElementById('topbarMount');
     const footerHost = document.getElementById('footerMount');
+
+    const unreadCount = this.user?.stats?.unreadNotifications || 0;
 
     if (sidebarHost) {
       sidebarHost.innerHTML = `
@@ -156,6 +159,11 @@ const Pinlogic = {
               ${this.icons.boards}
               <span>Boards</span>
             </a>
+            <a href="/notifications.html" class="nav-item ${activeNav === 'notifications' ? 'active' : ''}" data-nav="notifications">
+              ${this.icons.bell}
+              <span>Alerts</span>
+              ${unreadCount > 0 ? '<span class="nav-notif-dot" aria-label="Unread notifications"></span>' : ''}
+            </a>
             <a href="/profile.html" class="nav-item ${activeNav === 'profile' ? 'active' : ''}" data-nav="profile">
               ${this.icons.profile}
               <span>Profile</span>
@@ -173,6 +181,10 @@ const Pinlogic = {
       const authActions = this.user
         ? `
           <a href="/create.html" class="btn-pill btn-pill--red btn-pill--sm desktop-only">+ Create Pin</a>
+          <a href="/notifications.html" class="icon-btn notif-btn" title="Notifications" aria-label="Notifications">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            ${unreadCount > 0 ? `<span class="notif-badge" id="topbarNotifBadge">${unreadCount > 99 ? '99+' : unreadCount}</span>` : ''}
+          </a>
           <div class="profile-menu" id="profileMenu">
             <button type="button" class="profile-trigger" id="profileTriggerBtn" aria-expanded="false">
               ${this.avatarHtml(this.user)}
@@ -182,6 +194,7 @@ const Pinlogic = {
             <div class="profile-dropdown" id="profileDropdown">
               <a href="/profile.html" class="dropdown-item">Profile & Created Pins</a>
               <a href="/boards.html" class="dropdown-item">Personal Boards</a>
+              <a href="/notifications.html" class="dropdown-item">Notifications ${unreadCount > 0 ? `(${unreadCount})` : ''}</a>
               <a href="/create.html" class="dropdown-item">Create New Pin</a>
               <div class="dropdown-divider"></div>
               <button type="button" class="dropdown-item" id="logoutBtn" style="color: var(--primary-red);">Log Out</button>
@@ -256,6 +269,7 @@ const Pinlogic = {
             <a href="/explore.html">Explore</a>
             <a href="/create.html">Create Pin</a>
             <a href="/boards.html">Boards</a>
+            <a href="/notifications.html">Alerts</a>
             <a href="/profile.html">Profile</a>
           </nav>
           <span>&copy; ${new Date().getFullYear()} PINLOGIC</span>
@@ -467,6 +481,46 @@ const Pinlogic = {
 
     modal.classList.add('open');
     await renderBoardRows();
+  },
+
+  async toggleFollow(userId, btnEl) {
+    if (!this.user) {
+      this.toast('Please log in to follow creators.', 'error');
+      window.location.href = `/login.html?next=${encodeURIComponent(window.location.pathname + window.location.search)}`;
+      return null;
+    }
+    try {
+      const data = await this.api(`/api/follow/${userId}`, { method: 'POST' });
+      if (btnEl) {
+        btnEl.textContent = data.following ? 'Following' : 'Follow';
+        btnEl.classList.toggle('btn-pill--red', !data.following);
+        btnEl.classList.toggle('btn-pill--glass', data.following);
+      }
+      this.toast(data.following ? 'Now following creator!' : 'Unfollowed creator');
+      return data;
+    } catch (err) {
+      this.toast(err.message, 'error');
+      return null;
+    }
+  },
+
+  updateNotifBadges(unreadCount) {
+    const badge = document.getElementById('topbarNotifBadge');
+    const bellBtn = document.querySelector('.notif-btn');
+    if (unreadCount > 0) {
+      if (badge) {
+        badge.textContent = unreadCount > 99 ? '99+' : String(unreadCount);
+      } else if (bellBtn) {
+        const span = document.createElement('span');
+        span.className = 'notif-badge';
+        span.id = 'topbarNotifBadge';
+        span.textContent = unreadCount > 99 ? '99+' : String(unreadCount);
+        bellBtn.appendChild(span);
+      }
+    } else {
+      badge?.remove();
+      document.querySelector('.nav-notif-dot')?.remove();
+    }
   },
 };
 

@@ -2,6 +2,7 @@ const express = require('express');
 const { getDb } = require('../db/database');
 const { requireAuth, optionalAuth } = require('../middleware/auth');
 const { enrichPins } = require('../db/pinQueries');
+const { createNotification } = require('./follow');
 
 const router = express.Router();
 
@@ -212,7 +213,7 @@ router.post('/:id/pins', requireAuth, (req, res) => {
     return res.status(403).json({ error: 'You can only save pins to your own boards.' });
   }
 
-  const pin = db.prepare('SELECT id FROM pins WHERE id = ?').get(pinId);
+  const pin = db.prepare('SELECT id, user_id, title FROM pins WHERE id = ?').get(pinId);
   if (!pin) {
     return res.status(404).json({ error: 'Pin not found.' });
   }
@@ -224,6 +225,15 @@ router.post('/:id/pins', requireAuth, (req, res) => {
   `).run(boardId, pinId, maxPos + 1);
 
   db.prepare(`UPDATE boards SET updated_at = datetime('now') WHERE id = ?`).run(boardId);
+
+  createNotification({
+    userId: pin.user_id,
+    actorId: req.user.id,
+    type: 'save',
+    pinId: pin.id,
+    boardId,
+    message: `@${req.user.username} saved your pin "${pin.title}" to "${board.name}"`,
+  });
 
   const pinCount = db.prepare('SELECT COUNT(*) AS count FROM board_pins WHERE board_id = ?').get(boardId).count;
   return res.status(201).json({ ok: true, boardId, pinId, pinCount });

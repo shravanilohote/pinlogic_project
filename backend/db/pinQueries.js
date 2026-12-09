@@ -34,6 +34,7 @@ function enrichPins(rows, currentUserId = null) {
 
   const likedSet = new Set();
   const savedBoardsMap = new Map();
+  const followingUserIds = new Set();
 
   if (currentUserId) {
     const userLikeRows = db
@@ -56,6 +57,15 @@ function enrichPins(rows, currentUserId = null) {
         savedBoardsMap.set(row.pin_id, []);
       }
       savedBoardsMap.get(row.pin_id).push(row.board_id);
+    }
+
+    const creatorIds = [...new Set(rows.map((r) => r.user_id))];
+    const creatorPlaceholders = creatorIds.map(() => '?').join(',');
+    const followRows = db
+      .prepare(`SELECT following_id FROM follows WHERE follower_id = ? AND following_id IN (${creatorPlaceholders})`)
+      .all(currentUserId, ...creatorIds);
+    for (const row of followRows) {
+      followingUserIds.add(row.following_id);
     }
   }
 
@@ -81,6 +91,7 @@ function enrichPins(rows, currentUserId = null) {
         id: row.user_id,
         username: row.creator_username,
         avatar_url: row.creator_avatar || null,
+        isFollowing: followingUserIds.has(row.user_id),
       },
     };
   });

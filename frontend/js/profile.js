@@ -18,7 +18,15 @@ document.addEventListener('DOMContentLoaded', async () => {
   const statCreated = document.getElementById('statCreated');
   const statSaved = document.getElementById('statSaved');
   const statBoards = document.getElementById('statBoards');
+  const statFollowers = document.getElementById('statFollowers');
+  const statFollowing = document.getElementById('statFollowing');
+  const profileFollowBtn = document.getElementById('profileFollowBtn');
   const ownerActions = document.getElementById('profileOwnerActions');
+  const discoverSection = document.getElementById('discoverCreatorsSection');
+  const creatorsGrid = document.getElementById('creatorsSuggestionsGrid');
+  const followListModal = document.getElementById('followListModal');
+  const followListTitle = document.getElementById('followListTitle');
+  const followListBody = document.getElementById('followListBody');
   const contentHost = document.getElementById('profileContentHost');
 
   const editModal = document.getElementById('editProfileModal');
@@ -46,7 +54,115 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   function renderActiveTab() {
     if (!profileData) return;
-    document.querySelectorAll('.tab-pill[data-tab]').forEach((btn) => {
+    async function loadCreatorSuggestions() {
+    try {
+      const data = await Pinlogic.api('/api/follow/suggestions');
+      const users = data.users || [];
+      if (users.length === 0) {
+        discoverSection.style.display = 'none';
+        return;
+      }
+      discoverSection.style.display = 'block';
+      creatorsGrid.innerHTML = users
+        .map(
+          (u) => `
+          <div class="creator-card glass-panel">
+            <a href="/profile.html?userId=${u.id}" style="display:flex;align-items:center;gap:10px;min-width:0;">
+              ${Pinlogic.avatarHtml(u)}
+              <div style="min-width:0;">
+                <div style="font-weight:700;font-size:0.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">@${Pinlogic.escapeHtml(u.username)}</div>
+                <div class="section-subtitle" style="font-size:0.75rem;">${u.pinsCount} pins &bull; ${u.followersCount} followers</div>
+              </div>
+            </a>
+            <button
+              type="button"
+              class="btn-pill btn-pill--sm ${u.isFollowing ? 'btn-pill--glass' : 'btn-pill--red'}"
+              data-suggest-follow="${u.id}"
+            >
+              ${u.isFollowing ? 'Following' : 'Follow'}
+            </button>
+          </div>
+        `
+        )
+        .join('');
+
+      creatorsGrid.querySelectorAll('[data-suggest-follow]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const targetId = Number(btn.dataset.suggestFollow);
+          const result = await Pinlogic.toggleFollow(targetId, btn);
+          if (result) {
+            await loadProfile();
+          }
+        });
+      });
+    } catch {
+      discoverSection.style.display = 'none';
+    }
+  }
+
+  async function openFollowList(type) {
+    if (!profileData) return;
+    followListTitle.textContent = type === 'following' ? 'Following' : 'Followers';
+    followListBody.innerHTML = '<p class="section-subtitle">Loading...</p>';
+    followListModal.classList.add('open');
+    try {
+      const data = await Pinlogic.api(`/api/follow/${profileData.profile.id}/list?type=${type}`);
+      const list = data.users || [];
+      if (list.length === 0) {
+        followListBody.innerHTML = `<p class="section-subtitle">No ${type} yet.</p>`;
+        return;
+      }
+      followListBody.innerHTML = list
+        .map(
+          (u) => `
+          <div class="follow-user-row">
+            <a href="/profile.html?userId=${u.id}" style="display:flex;align-items:center;gap:10px;min-width:0;">
+              ${Pinlogic.avatarHtml(u)}
+              <div style="min-width:0;">
+                <div style="font-weight:700;font-size:0.9rem;">@${Pinlogic.escapeHtml(u.username)}</div>
+                ${u.bio ? `<div class="section-subtitle" style="font-size:0.75rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px;">${Pinlogic.escapeHtml(u.bio)}</div>` : ''}
+              </div>
+            </a>
+            ${
+              u.isSelf
+                ? '<span class="badge-pill">You</span>'
+                : `<button type="button" class="btn-pill btn-pill--sm ${u.isFollowing ? 'btn-pill--glass' : 'btn-pill--red'}" data-modal-follow="${u.id}">${u.isFollowing ? 'Following' : 'Follow'}</button>`
+            }
+          </div>
+        `
+        )
+        .join('');
+
+      followListBody.querySelectorAll('[data-modal-follow]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const id = Number(btn.dataset.modalFollow);
+          const result = await Pinlogic.toggleFollow(id, btn);
+          if (result) {
+            await loadProfile();
+          }
+        });
+      });
+    } catch (err) {
+      followListBody.innerHTML = `<p class="field-error">${Pinlogic.escapeHtml(err.message)}</p>`;
+    }
+  }
+
+  profileFollowBtn?.addEventListener('click', async () => {
+    if (!profileData) return;
+    const result = await Pinlogic.toggleFollow(profileData.profile.id, profileFollowBtn);
+    if (result) {
+      statFollowers.textContent = result.followersCount;
+    }
+  });
+
+  document.getElementById('openFollowersBtn')?.addEventListener('click', () => openFollowList('followers'));
+  document.getElementById('openFollowingBtn')?.addEventListener('click', () => openFollowList('following'));
+  document.getElementById('closeFollowListBtn')?.addEventListener('click', () => followListModal.classList.remove('open'));
+  followListModal?.addEventListener('click', (e) => {
+    if (e.target === followListModal) followListModal.classList.remove('open');
+  });
+
+  document.querySelectorAll('.tab-pill[data-tab]').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.tab === activeTab);
     });
 
@@ -131,14 +247,140 @@ document.addEventListener('DOMContentLoaded', async () => {
       statCreated.textContent = profileData.stats.createdCount;
       statSaved.textContent = profileData.stats.savedCount;
       statBoards.textContent = profileData.stats.boardsCount;
+      statFollowers.textContent = profileData.stats.followersCount ?? 0;
+      statFollowing.textContent = profileData.stats.followingCount ?? 0;
 
       ownerActions.style.display = profileData.isOwner ? 'flex' : 'none';
+
+      if (!profileData.isOwner) {
+        profileFollowBtn.style.display = 'inline-flex';
+        profileFollowBtn.textContent = profileData.isFollowing ? 'Following' : 'Follow';
+        profileFollowBtn.classList.toggle('btn-pill--red', !profileData.isFollowing);
+        profileFollowBtn.classList.toggle('btn-pill--glass', profileData.isFollowing);
+      } else {
+        profileFollowBtn.style.display = 'none';
+      }
+
+      if (profileData.isOwner) {
+        await loadCreatorSuggestions();
+      } else {
+        discoverSection.style.display = 'none';
+      }
+
       renderActiveTab();
     } catch (err) {
       contentHost.className = '';
       contentHost.innerHTML = `<div class="empty-state glass-panel"><p class="field-error">${Pinlogic.escapeHtml(err.message)}</p></div>`;
     }
   }
+
+  async function loadCreatorSuggestions() {
+    try {
+      const data = await Pinlogic.api('/api/follow/suggestions');
+      const users = data.users || [];
+      if (users.length === 0) {
+        discoverSection.style.display = 'none';
+        return;
+      }
+      discoverSection.style.display = 'block';
+      creatorsGrid.innerHTML = users
+        .map(
+          (u) => `
+          <div class="creator-card glass-panel">
+            <a href="/profile.html?userId=${u.id}" style="display:flex;align-items:center;gap:10px;min-width:0;">
+              ${Pinlogic.avatarHtml(u)}
+              <div style="min-width:0;">
+                <div style="font-weight:700;font-size:0.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">@${Pinlogic.escapeHtml(u.username)}</div>
+                <div class="section-subtitle" style="font-size:0.75rem;">${u.pinsCount} pins &bull; ${u.followersCount} followers</div>
+              </div>
+            </a>
+            <button
+              type="button"
+              class="btn-pill btn-pill--sm ${u.isFollowing ? 'btn-pill--glass' : 'btn-pill--red'}"
+              data-suggest-follow="${u.id}"
+            >
+              ${u.isFollowing ? 'Following' : 'Follow'}
+            </button>
+          </div>
+        `
+        )
+        .join('');
+
+      creatorsGrid.querySelectorAll('[data-suggest-follow]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const targetId = Number(btn.dataset.suggestFollow);
+          const result = await Pinlogic.toggleFollow(targetId, btn);
+          if (result) {
+            await loadProfile();
+          }
+        });
+      });
+    } catch {
+      discoverSection.style.display = 'none';
+    }
+  }
+
+  async function openFollowList(type) {
+    if (!profileData) return;
+    followListTitle.textContent = type === 'following' ? 'Following' : 'Followers';
+    followListBody.innerHTML = '<p class="section-subtitle">Loading...</p>';
+    followListModal.classList.add('open');
+    try {
+      const data = await Pinlogic.api(`/api/follow/${profileData.profile.id}/list?type=${type}`);
+      const list = data.users || [];
+      if (list.length === 0) {
+        followListBody.innerHTML = `<p class="section-subtitle">No ${type} yet.</p>`;
+        return;
+      }
+      followListBody.innerHTML = list
+        .map(
+          (u) => `
+          <div class="follow-user-row">
+            <a href="/profile.html?userId=${u.id}" style="display:flex;align-items:center;gap:10px;min-width:0;">
+              ${Pinlogic.avatarHtml(u)}
+              <div style="min-width:0;">
+                <div style="font-weight:700;font-size:0.9rem;">@${Pinlogic.escapeHtml(u.username)}</div>
+                ${u.bio ? `<div class="section-subtitle" style="font-size:0.75rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px;">${Pinlogic.escapeHtml(u.bio)}</div>` : ''}
+              </div>
+            </a>
+            ${
+              u.isSelf
+                ? '<span class="badge-pill">You</span>'
+                : `<button type="button" class="btn-pill btn-pill--sm ${u.isFollowing ? 'btn-pill--glass' : 'btn-pill--red'}" data-modal-follow="${u.id}">${u.isFollowing ? 'Following' : 'Follow'}</button>`
+            }
+          </div>
+        `
+        )
+        .join('');
+
+      followListBody.querySelectorAll('[data-modal-follow]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const id = Number(btn.dataset.modalFollow);
+          const result = await Pinlogic.toggleFollow(id, btn);
+          if (result) {
+            await loadProfile();
+          }
+        });
+      });
+    } catch (err) {
+      followListBody.innerHTML = `<p class="field-error">${Pinlogic.escapeHtml(err.message)}</p>`;
+    }
+  }
+
+  profileFollowBtn?.addEventListener('click', async () => {
+    if (!profileData) return;
+    const result = await Pinlogic.toggleFollow(profileData.profile.id, profileFollowBtn);
+    if (result) {
+      statFollowers.textContent = result.followersCount;
+    }
+  });
+
+  document.getElementById('openFollowersBtn')?.addEventListener('click', () => openFollowList('followers'));
+  document.getElementById('openFollowingBtn')?.addEventListener('click', () => openFollowList('following'));
+  document.getElementById('closeFollowListBtn')?.addEventListener('click', () => followListModal.classList.remove('open'));
+  followListModal?.addEventListener('click', (e) => {
+    if (e.target === followListModal) followListModal.classList.remove('open');
+  });
 
   document.querySelectorAll('.tab-pill[data-tab]').forEach((btn) => {
     btn.addEventListener('click', () => {

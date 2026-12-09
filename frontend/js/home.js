@@ -5,6 +5,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     category: 'All',
     q: '',
     sort: 'latest',
+    feed: 'all',
   };
 
   const params = new URLSearchParams(window.location.search);
@@ -25,6 +26,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const gridEl = document.getElementById('homeFeedGrid');
   const summaryEl = document.getElementById('homeFeedSummary');
   const latestBtn = document.getElementById('sortLatestBtn');
+  const followingBtn = document.getElementById('feedFollowingBtn');
   const popularBtn = document.getElementById('sortPopularBtn');
 
   function renderCategoryStrip() {
@@ -57,11 +59,16 @@ document.addEventListener('DOMContentLoaded', async () => {
       const qs = new URLSearchParams();
       if (state.category && state.category !== 'All') qs.set('category', state.category);
       if (state.q) qs.set('q', state.q);
+      if (state.feed === 'following') qs.set('feed', 'following');
       qs.set('sort', state.sort);
 
       const data = await Pinlogic.api(`/api/pins?${qs.toString()}`);
       const count = data.total ?? data.pins.length;
-      if (state.q) {
+      if (state.feed === 'following') {
+        summaryEl.textContent = Pinlogic.user
+          ? `Showing ${count} pin${count === 1 ? '' : 's'} from creators you follow`
+          : 'Log in and follow creators to personalize your Following feed.';
+      } else if (state.q) {
         summaryEl.textContent = `Showing ${count} pin${count === 1 ? '' : 's'} matching "${state.q}"`;
       } else if (state.category !== 'All') {
         summaryEl.textContent = `Showing ${count} pin${count === 1 ? '' : 's'} in ${state.category}`;
@@ -70,6 +77,13 @@ document.addEventListener('DOMContentLoaded', async () => {
       }
 
       PinFeed.renderGrid(gridEl, data.pins, {
+        emptyTitle: state.feed === 'following' ? 'No pins in your Following feed yet' : 'No pins found',
+        emptySubtitle: state.feed === 'following'
+          ? 'Follow creators on Profile or Pin Detail pages to see their latest pins here.'
+          : 'Try another category, search term, or create your own pin.',
+        emptyActionHtml: state.feed === 'following'
+          ? '<a href="/explore.html" class="btn-pill btn-pill--red">Explore Creators</a>'
+          : '<a href="/create.html" class="btn-pill btn-pill--red">Create Pin</a>',
         onRefresh: loadFeed,
       });
     } catch (err) {
@@ -78,17 +92,34 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   }
 
+  function setActiveFeedTab(activeBtn) {
+    [latestBtn, followingBtn, popularBtn].forEach((b) => b?.classList.remove('active'));
+    activeBtn?.classList.add('active');
+  }
+
   latestBtn?.addEventListener('click', () => {
     state.sort = 'latest';
-    latestBtn.classList.add('active');
-    popularBtn.classList.remove('active');
+    state.feed = 'all';
+    setActiveFeedTab(latestBtn);
+    loadFeed();
+  });
+
+  followingBtn?.addEventListener('click', () => {
+    if (!Pinlogic.user) {
+      Pinlogic.toast('Please log in to view your Following feed.', 'error');
+      window.location.href = '/login.html';
+      return;
+    }
+    state.sort = 'latest';
+    state.feed = 'following';
+    setActiveFeedTab(followingBtn);
     loadFeed();
   });
 
   popularBtn?.addEventListener('click', () => {
     state.sort = 'popular';
-    popularBtn.classList.add('active');
-    latestBtn.classList.remove('active');
+    state.feed = 'all';
+    setActiveFeedTab(popularBtn);
     loadFeed();
   });
 

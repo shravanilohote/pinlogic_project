@@ -110,6 +110,21 @@ function seedIfNeeded() {
       insertLike.run(creatorIds[(idx + 2) % creatorIds.length], pinId);
     }
   });
+
+  const insertFollow = db.prepare(`
+    INSERT OR IGNORE INTO follows (follower_id, following_id)
+    VALUES (?, ?)
+  `);
+  insertFollow.run(creatorIds[0], creatorIds[1]);
+  insertFollow.run(creatorIds[1], creatorIds[0]);
+  insertFollow.run(creatorIds[2], creatorIds[0]);
+
+  const insertNotif = db.prepare(`
+    INSERT INTO notifications (user_id, actor_id, type, pin_id, message)
+    VALUES (?, ?, ?, ?, ?)
+  `);
+  insertNotif.run(creatorIds[0], creatorIds[1], 'follow', null, '@arjun_lens started following you');
+  insertNotif.run(creatorIds[0], creatorIds[2], 'like', insertedPinIds[0], '@clara_craft liked your pin "Autumn Trench Silhouettes"');
 }
 
 module.exports = {

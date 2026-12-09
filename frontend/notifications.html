@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notifications — PINLOGIC</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true"></div>
+
+  <div class="app-layout">
+    <div id="sidebarMount"></div>
+
+    <div class="main-shell">
+      <div id="topbarMount"></div>
+
+      <section class="hero-panel glass-panel">
+        <div>
+          <h1 class="section-title" style="font-size:1.25rem;">Notifications</h1>
+          <p id="notifSummary" class="section-subtitle">Likes, board saves, and new followers on PINLOGIC.</p>
+        </div>
+        <div class="feed-controls">
+          <div class="tab-pills" role="tablist" aria-label="Notification Filter">
+            <button type="button" class="tab-pill active" data-filter="all">All</button>
+            <button type="button" class="tab-pill" data-filter="unread">Unread</button>
+          </div>
+          <button type="button" id="markAllReadBtn" class="btn-pill btn-pill--glass btn-pill--sm">Mark all read</button>
+        </div>
+      </section>
+
+      <main>
+        <div id="notificationsList" class="notif-list" aria-live="polite">
+          <div class="empty-state glass-panel"><p class="section-subtitle">Loading notifications...</p></div>
+        </div>
+      </main>
+
+      <div id="footerMount"></div>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/notifications.js"></script>
+</body>
+</html>

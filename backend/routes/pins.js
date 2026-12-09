@@ -4,6 +4,7 @@ const { CATEGORIES } = require('../config/env');
 const { requireAuth, optionalAuth } = require('../middleware/auth');
 const { uploadPinImage, deleteUploadedFile } = require('../middleware/upload');
 const { normalizeTags, enrichPins, getHydratedPinById } = require('../db/pinQueries');
+const { createNotification } = require('./follow');
 
 const router = express.Router();
 
@@ -87,10 +88,19 @@ router.get('/', optionalAuth, (req, res) => {
   const categoryParam = String(req.query.category || '').trim();
   const q = String(req.query.q || '').trim();
   const sort = String(req.query.sort || 'latest').trim().toLowerCase();
+  const feed = String(req.query.feed || '').trim().toLowerCase();
   const userIdParam = req.query.userId ? Number(req.query.userId) : null;
 
   const where = [];
   const params = [];
+
+  if (feed === 'following') {
+    if (!req.user) {
+      return res.json({ pins: [], total: 0, categories: CATEGORIES });
+    }
+    where.push('p.user_id IN (SELECT following_id FROM follows WHERE follower_id = ?)');
+    params.push(req.user.id);
+  }
 
   if (categoryParam && categoryParam.toLowerCase() !== 'all') {
     const validCategory = resolveCategory(categoryParam);
@@ -267,8 +277,8 @@ router.post('/:id/like', requireAuth, (req, res) => {
   }
 
   const db = getDb();
-  const pinExists = db.prepare('SELECT id FROM pins WHERE id = ?').get(pinId);
-  if (!pinExists) {
+  const pin = db.prepare('SELECT id, user_id, title FROM pins WHERE id = ?').get(pinId);
+  if (!pin) {
     return res.status(404).json({ error: 'Pin not found.' });
   }
 
@@ -283,6 +293,13 @@ router.post('/:id/like', requireAuth, (req, res) => {
   } else {
     db.prepare('INSERT INTO pin_likes (user_id, pin_id) VALUES (?, ?)').run(req.user.id, pinId);
     liked = true;
+    createNotification({
+      userId: pin.user_id,
+      actorId: req.user.id,
+      type: 'like',
+      pinId: pin.id,
+      message: `@${req.user.username} liked your pin "${pin.title}"`,
+    });
   }
 
   const likeCount = db.prepare('SELECT COUNT(*) AS count FROM pin_likes WHERE pin_id = ?').get(pinId).count;

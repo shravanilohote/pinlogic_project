@@ -72,6 +72,14 @@ router.get('/', optionalAuth, (req, res) => {
   const savedPins = enrichPins(savedRows, viewerId);
   const boards = hydrateBoards(boardRows);
 
+  const followersCount = db.prepare('SELECT COUNT(*) AS count FROM follows WHERE following_id = ?').get(targetUser.id).count;
+  const followingCount = db.prepare('SELECT COUNT(*) AS count FROM follows WHERE follower_id = ?').get(targetUser.id).count;
+  const isFollowing = Boolean(
+    viewerId &&
+      viewerId !== targetUser.id &&
+      db.prepare('SELECT 1 FROM follows WHERE follower_id = ? AND following_id = ?').get(viewerId, targetUser.id)
+  );
+
   return res.json({
     profile: {
       id: targetUser.id,
@@ -82,10 +90,13 @@ router.get('/', optionalAuth, (req, res) => {
       created_at: targetUser.created_at,
     },
     isOwner,
+    isFollowing,
     stats: {
       createdCount: createdPins.length,
       savedCount: savedPins.length,
       boardsCount: boards.length,
+      followersCount,
+      followingCount,
     },
     createdPins,
     savedPins,

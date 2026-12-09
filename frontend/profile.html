@@ -22,17 +22,30 @@
             <h1 id="profileUsername" class="profile-name">Loading...</h1>
             <p id="profileBio" class="profile-bio"></p>
             <div class="profile-stats">
+              <button type="button" class="stat-btn" id="openFollowersBtn"><strong id="statFollowers">0</strong> Followers</button>
+              <button type="button" class="stat-btn" id="openFollowingBtn"><strong id="statFollowing">0</strong> Following</button>
               <span><strong id="statCreated">0</strong> Created</span>
               <span><strong id="statSaved">0</strong> Saved</span>
               <span><strong id="statBoards">0</strong> Boards</span>
             </div>
           </div>
         </div>
-        <div id="profileOwnerActions" style="display:none;gap:10px;flex-wrap:wrap;">
-          <button type="button" id="editProfileBtn" class="btn-pill btn-pill--glass">Edit Profile</button>
-          <a href="/create.html" class="btn-pill btn-pill--red">+ Create Pin</a>
-          <a href="/boards.html" class="btn-pill btn-pill--glass">Manage Boards</a>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+          <button type="button" id="profileFollowBtn" class="btn-pill btn-pill--red" style="display:none;">Follow</button>
+          <div id="profileOwnerActions" style="display:none;gap:10px;flex-wrap:wrap;">
+            <button type="button" id="editProfileBtn" class="btn-pill btn-pill--glass">Edit Profile</button>
+            <a href="/create.html" class="btn-pill btn-pill--red">+ Create Pin</a>
+            <a href="/boards.html" class="btn-pill btn-pill--glass">Manage Boards</a>
+          </div>
         </div>
+      </section>
+
+      <section id="discoverCreatorsSection" class="glass-panel" style="display:none;border-radius:var(--radius-lg);padding:20px 24px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+          <h2 class="section-title">Creators to Follow</h2>
+          <span class="badge-pill">Discover</span>
+        </div>
+        <div id="creatorsSuggestionsGrid" class="creators-grid"></div>
       </section>
 
       <div class="feed-controls">
@@ -48,6 +61,17 @@
       </main>
 
       <div id="footerMount"></div>
+    </div>
+  </div>
+
+  <!-- Followers / Following Modal -->
+  <div id="followListModal" class="modal-backdrop">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="followListTitle">
+      <div class="modal-header">
+        <h2 id="followListTitle" class="section-title">Followers</h2>
+        <button type="button" id="closeFollowListBtn" class="modal-close">&times;</button>
+      </div>
+      <div id="followListBody" style="display:flex;flex-direction:column;gap:8px;max-height:360px;overflow-y:auto;"></div>
     </div>
   </div>
 

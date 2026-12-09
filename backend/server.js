@@ -10,6 +10,8 @@ const authRoutes = require('./routes/auth');
 const pinRoutes = require('./routes/pins');
 const { router: boardRoutes } = require('./routes/boards');
 const profileRoutes = require('./routes/profile');
+const { router: followRoutes } = require('./routes/follow');
+const notificationRoutes = require('./routes/notifications');
 
 function createApp() {
   initDatabase();
@@ -37,6 +39,8 @@ function createApp() {
   app.use('/api/pins', pinRoutes);
   app.use('/api/boards', boardRoutes);
   app.use('/api/profile', profileRoutes);
+  app.use('/api/follow', followRoutes);
+  app.use('/api/notifications', notificationRoutes);
 
   app.use('/uploads', express.static(UPLOAD_DIR));
   app.use(express.static(path.join(ROOT_DIR, 'frontend')));

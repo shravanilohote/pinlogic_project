@@ -69,12 +69,41 @@ function initDatabase(customPath) {
       FOREIGN KEY (pin_id) REFERENCES pins(id) ON DELETE CASCADE
     );
 
+    CREATE TABLE IF NOT EXISTS follows (
+      follower_id INTEGER NOT NULL,
+      following_id INTEGER NOT NULL,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      PRIMARY KEY (follower_id, following_id),
+      CHECK (follower_id != following_id),
+      FOREIGN KEY (follower_id) REFERENCES users(id) ON DELETE CASCADE,
+      FOREIGN KEY (following_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+
+    CREATE TABLE IF NOT EXISTS notifications (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER NOT NULL,
+      actor_id INTEGER NOT NULL,
+      type TEXT NOT NULL,
+      pin_id INTEGER DEFAULT NULL,
+      board_id INTEGER DEFAULT NULL,
+      message TEXT NOT NULL,
+      is_read INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+      FOREIGN KEY (actor_id) REFERENCES users(id) ON DELETE CASCADE,
+      FOREIGN KEY (pin_id) REFERENCES pins(id) ON DELETE CASCADE,
+      FOREIGN KEY (board_id) REFERENCES boards(id) ON DELETE CASCADE
+    );
+
     CREATE INDEX IF NOT EXISTS idx_pins_user_id ON pins(user_id);
     CREATE INDEX IF NOT EXISTS idx_pins_category ON pins(category);
     CREATE INDEX IF NOT EXISTS idx_pins_created_at ON pins(created_at DESC);
     CREATE INDEX IF NOT EXISTS idx_pin_likes_pin_id ON pin_likes(pin_id);
     CREATE INDEX IF NOT EXISTS idx_boards_user_id ON boards(user_id);
     CREATE INDEX IF NOT EXISTS idx_board_pins_pin_id ON board_pins(pin_id);
+    CREATE INDEX IF NOT EXISTS idx_follows_follower ON follows(follower_id);
+    CREATE INDEX IF NOT EXISTS idx_follows_following ON follows(following_id);
+    CREATE INDEX IF NOT EXISTS idx_notifications_user_id ON notifications(user_id, is_read, created_at DESC);
   `);
 
   if (!customPath) {

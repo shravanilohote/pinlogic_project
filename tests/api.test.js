@@ -235,3 +235,77 @@ test('Full end-to-end flow: signup, login, logout, create/edit/delete pin, like,
   });
   assert.equal(deletePinRes.status, 200);
 });
+
+test('Follow, Unfollow, Following Feed, and Notifications flow', async () => {
+  // Sign up second user
+  const user2Res = await fetch(`${baseUrl}/api/auth/signup`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      username: 'follower_jane',
+      email: 'jane@pinlogic.app',
+      password: 'Password123',
+    }),
+  });
+  assert.equal(user2Res.status, 201);
+  const cookie2 = extractCookie(user2Res);
+
+  // Follow seeded creator id 1 (maya_studio)
+  const followRes = await fetch(`${baseUrl}/api/follow/1`, {
+    method: 'POST',
+    headers: { Cookie: cookie2 },
+  });
+  assert.equal(followRes.status, 200);
+  const followData = await followRes.json();
+  assert.equal(followData.following, true);
+
+  // Following feed returns pins created by user 1
+  const feedRes = await fetch(`${baseUrl}/api/pins?feed=following`, {
+    headers: { Cookie: cookie2 },
+  });
+  assert.equal(feedRes.status, 200);
+  const feedData = await feedRes.json();
+  assert.ok(feedData.pins.length > 0);
+  assert.ok(feedData.pins.every((p) => p.creator.id === 1));
+
+  // Like pin 1 as jane -> triggers notification for maya_studio
+  const likeRes = await fetch(`${baseUrl}/api/pins/1/like`, {
+    method: 'POST',
+    headers: { Cookie: cookie2 },
+  });
+  assert.equal(likeRes.status, 200);
+
+  // Log in as maya_studio and verify notifications received
+  const mayaLogin = await fetch(`${baseUrl}/api/auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ identifier: 'maya_studio', password: 'Pinlogic@123' }),
+  });
+  assert.equal(mayaLogin.status, 200);
+  const mayaCookie = extractCookie(mayaLogin);
+
+  const notifRes = await fetch(`${baseUrl}/api/notifications`, {
+    headers: { Cookie: mayaCookie },
+  });
+  assert.equal(notifRes.status, 200);
+  const notifData = await notifRes.json();
+  assert.ok(notifData.unreadCount >= 2);
+  assert.ok(notifData.notifications.some((n) => n.type === 'follow' && n.actor.username === 'follower_jane'));
+  assert.ok(notifData.notifications.some((n) => n.type === 'like' && n.actor.username === 'follower_jane'));
+
+  // Mark all read
+  const readAllRes = await fetch(`${baseUrl}/api/notifications/read-all`, {
+    method: 'POST',
+    headers: { Cookie: mayaCookie },
+  });
+  assert.equal(readAllRes.status, 200);
+  assert.equal((await readAllRes.json()).unreadCount, 0);
+
+  // Unfollow
+  const unfollowRes = await fetch(`${baseUrl}/api/follow/1`, {
+    method: 'POST',
+    headers: { Cookie: cookie2 },
+  });
+  assert.equal(unfollowRes.status, 200);
+  assert.equal((await unfollowRes.json()).following, false);
+});

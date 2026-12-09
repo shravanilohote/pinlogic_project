@@ -118,8 +118,11 @@ router.get('/me', requireAuth, (req, res) => {
       (SELECT COUNT(DISTINCT bp.pin_id)
        FROM board_pins bp
        JOIN boards b ON b.id = bp.board_id
-       WHERE b.user_id = ?) AS savedCount
-  `).get(req.user.id, req.user.id, req.user.id);
+       WHERE b.user_id = ?) AS savedCount,
+      (SELECT COUNT(*) FROM follows WHERE following_id = ?) AS followersCount,
+      (SELECT COUNT(*) FROM follows WHERE follower_id = ?) AS followingCount,
+      (SELECT COUNT(*) FROM notifications WHERE user_id = ? AND is_read = 0) AS unreadNotifications
+  `).get(req.user.id, req.user.id, req.user.id, req.user.id, req.user.id, req.user.id);
 
   return res.json({
     user: {

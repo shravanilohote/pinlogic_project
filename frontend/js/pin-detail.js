@@ -75,17 +75,28 @@ document.addEventListener('DOMContentLoaded', async () => {
 
           ${tagsHtml}
 
-          <a href="/profile.html?userId=${pin.creator.id}" style="display:flex;align-items:center;gap:12px;padding:12px;border-radius:var(--radius-md);background:var(--input-bg);border:1px solid var(--input-border);">
-            ${Pinlogic.avatarHtml(pin.creator)}
-            <div>
-              <div style="font-weight:700;font-size:0.94rem;">@${Pinlogic.escapeHtml(pin.creator.username)}</div>
-              <div class="section-subtitle" style="font-size:0.78rem;">View creator profile</div>
-            </div>
-          </a>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border-radius:var(--radius-md);background:var(--input-bg);border:1px solid var(--input-border);">
+            <a href="/profile.html?userId=${pin.creator.id}" style="display:flex;align-items:center;gap:12px;min-width:0;">
+              ${Pinlogic.avatarHtml(pin.creator)}
+              <div>
+                <div style="font-weight:700;font-size:0.94rem;">@${Pinlogic.escapeHtml(pin.creator.username)}</div>
+                <div class="section-subtitle" style="font-size:0.78rem;">View creator profile</div>
+              </div>
+            </a>
+            ${
+              pin.isOwner
+                ? ''
+                : `<button type="button" id="detailFollowBtn" class="btn-pill btn-pill--sm ${pin.creator.isFollowing ? 'btn-pill--glass' : 'btn-pill--red'}">${pin.creator.isFollowing ? 'Following' : 'Follow'}</button>`
+            }
+          </div>
 
           ${ownerHtml}
         </div>
       `;
+
+      document.getElementById('detailFollowBtn')?.addEventListener('click', async (e) => {
+        await Pinlogic.toggleFollow(pin.creator.id, e.currentTarget);
+      });
 
       document.getElementById('detailLikeBtn')?.addEventListener('click', async () => {
         if (!Pinlogic.user) {
